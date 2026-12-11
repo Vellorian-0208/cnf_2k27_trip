@@ -44,6 +44,19 @@
   font-family: 'Inter', sans-serif !important;
 }
 
+.esri-dark-base-tiles {
+  filter: brightness(0.84) contrast(1.22) saturate(0.85);
+}
+
+.esri-dark-ref-tiles {
+  filter: brightness(1.08) contrast(1.1);
+}
+
+.custom-dest-marker,
+.custom-origin-marker {
+  overflow: visible !important;
+}
+
 .leaflet-control-zoom {
   border: 1px solid rgba(148, 163, 184, 0.16) !important;
   border-radius: 12px !important;

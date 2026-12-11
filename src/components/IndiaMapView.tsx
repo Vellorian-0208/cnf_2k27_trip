@@ -47,6 +47,19 @@ function modeIcon(mode: string) {
   return <Bus className="h-3.5 w-3.5 text-amber-400" />;
 }
 
+const PIN_LABEL_SIDE: Record<string, 'left' | 'right' | 'top'> = {
+  'kolad-alibaug': 'left',
+  goa: 'left',
+  gokarna: 'left',
+  'udupi-mulki': 'left',
+  dandeli: 'right',
+  chikkamagaluru: 'right',
+  pondicherry: 'right',
+  'gopalpur-chilika': 'right',
+  korba: 'right',
+  nagpur: 'top',
+};
+
 export function IndiaMapView({
   destinations,
   originCoords,
@@ -115,11 +128,24 @@ export function IndiaMapView({
 
     L.control.zoom({ position: 'bottomleft' }).addTo(map);
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-      subdomains: 'abcd',
-      maxZoom: 19,
-    }).addTo(map);
+    // Zero-API-key dark basemap: Esri World Dark Gray Base + Reference labels
+    L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+      {
+        attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap',
+        maxZoom: 16,
+        className: 'esri-dark-base-tiles',
+      }
+    ).addTo(map);
+
+    L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+      {
+        maxZoom: 16,
+        zIndex: 2,
+        className: 'esri-dark-ref-tiles',
+      }
+    ).addTo(map);
 
     const markersLayer = L.layerGroup().addTo(map);
     const routeLayer = L.layerGroup().addTo(map);
@@ -193,27 +219,49 @@ export function IndiaMapView({
         borderColor = '#fbbf24';
       }
 
-      const bg = isSelected ? 'rgba(245,158,11,0.22)' : 'rgba(10,16,28,0.92)';
+      const bg = isSelected ? 'rgba(245,158,11,0.24)' : 'rgba(9,15,27,0.92)';
       const costK = `₹${(scen.cost / 1000).toFixed(1)}k`;
+      const side = PIN_LABEL_SIDE[dest.id] || 'right';
+
+      const pillHtml = `
+        <div style="display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:9999px;background:${bg};border:1.5px solid ${borderColor};box-shadow:${
+          isSelected ? '0 0 18px rgba(245,158,11,0.45)' : '0 6px 16px rgba(0,0,0,0.65)'
+        };backdrop-filter:blur(10px);white-space:nowrap;">
+          <span style="font-size:11px;font-weight:600;color:${
+            isSelected ? '#fef3c7' : '#f1f5f9'
+          };">${dest.shortName}</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:${
+            scen.cost <= 8000 && !dest.isDemoted ? '#34d399' : '#fbbf24'
+          };">${costK}</span>
+          ${isFav ? `<span style="color:#fb7185;font-size:9.5px;">♥</span>` : ''}
+        </div>
+      `;
+
+      const dotHtml = `
+        <span style="width:11px;height:11px;border-radius:9999px;background:${dotColor};border:2px solid #070b12;box-shadow:0 0 10px ${dotColor};display:block;flex-shrink:0;"></span>
+      `;
+
+      const markerHtml =
+        side === 'left'
+          ? `<div style="position:relative;width:12px;height:12px;cursor:pointer;">
+               <div style="position:absolute;top:0;left:0;">${dotHtml}</div>
+               <div style="position:absolute;top:50%;right:16px;transform:translateY(-50%);">${pillHtml}</div>
+             </div>`
+          : side === 'top'
+          ? `<div style="position:relative;width:12px;height:12px;cursor:pointer;">
+               <div style="position:absolute;top:0;left:0;">${dotHtml}</div>
+               <div style="position:absolute;bottom:16px;left:50%;transform:translateX(-50%);">${pillHtml}</div>
+             </div>`
+          : `<div style="position:relative;width:12px;height:12px;cursor:pointer;">
+               <div style="position:absolute;top:0;left:0;">${dotHtml}</div>
+               <div style="position:absolute;top:50%;left:16px;transform:translateY(-50%);">${pillHtml}</div>
+             </div>`;
 
       const pinIcon = L.divIcon({
         className: 'custom-dest-marker',
-        iconSize: [148, 34],
-        iconAnchor: [74, 17],
-        html: `
-          <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:9999px;background:${bg};border:1.5px solid ${borderColor};box-shadow:${
-            isSelected ? '0 0 22px rgba(245,158,11,0.45)' : '0 8px 20px rgba(0,0,0,0.55)'
-          };backdrop-filter:blur(10px);cursor:pointer;transition:transform 0.15s ease;white-space:nowrap;">
-            <span style="width:8px;height:8px;border-radius:9999px;background:${dotColor};flex-shrink:0;"></span>
-            <span style="font-size:11.5px;font-weight:600;color:${isSelected ? '#fef3c7' : '#f1f5f9'};">${
-              dest.shortName
-            }</span>
-            <span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:600;color:${
-              scen.cost <= 8000 && !dest.isDemoted ? '#34d399' : '#fbbf24'
-            };">${costK}</span>
-            ${isFav ? `<span style="color:#fb7185;font-size:10px;">♥</span>` : ''}
-          </div>
-        `,
+        iconSize: [12, 12],
+        iconAnchor: [6, 6],
+        html: markerHtml,
       });
 
       const marker = L.marker([dest.coordinates.lat, dest.coordinates.lng], {
