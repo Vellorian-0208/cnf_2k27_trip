@@ -30,7 +30,7 @@ GEO_CONFIG = {
         "categories": ["Wildlife", "Lakes & City"],
         "coordinates": {"lat": 21.14631, "lng": 79.08491, "label": "Nagpur (Maharashtra)"},
         "corridor": [
-            {"from": ORIGIN_COORDS, "to": {"lat": 21.14631, "lng": 79.08491, "label": "Nagpur Jn"}, "mode": "train", "label": "12721 Dakshin SF / AC Bus (~9.5–10.5h)"},
+            {"from": ORIGIN_COORDS, "to": {"lat": 21.14631, "lng": 79.08491, "label": "Nagpur Jn"}, "mode": "train", "label": "3A 12721 Dakshin SF / AC Sleeper Bus (~9.5–10.5h)"},
             {"from": {"lat": 21.14631, "lng": 79.08491, "label": "Nagpur"}, "to": {"lat": 20.2145, "lng": 79.3168, "label": "Tadoba Moharli Gate"}, "mode": "cab", "label": "Day Trip Cabs (159 km / 3h23m)"},
         ],
         "photos": [
@@ -52,8 +52,8 @@ GEO_CONFIG = {
         "categories": ["Beaches", "Coastal Hills", "Trekking"],
         "coordinates": {"lat": 14.55, "lng": 74.31667, "label": "Gokarna (Karnataka)"},
         "corridor": [
-            {"from": ORIGIN_COORDS, "to": {"lat": 15.34776, "lng": 75.13378, "label": "Hubballi Jn"}, "mode": "train", "label": "Train 17320 / 17075 (~14h) or KSRTC Bus"},
-            {"from": {"lat": 15.34776, "lng": 75.13378, "label": "Hubballi"}, "to": {"lat": 14.55, "lng": 74.31667, "label": "Gokarna"}, "mode": "bus", "label": "NWKRTC State Bus (~3–3.5h)"},
+            {"from": ORIGIN_COORDS, "to": {"lat": 15.34776, "lng": 75.13378, "label": "Hubballi Jn"}, "mode": "train", "label": "3A Train 17320 / 17075 (~14h) or AC Sleeper"},
+            {"from": {"lat": 15.34776, "lng": 75.13378, "label": "Hubballi"}, "to": {"lat": 14.55, "lng": 74.31667, "label": "Gokarna"}, "mode": "bus", "label": "NWKRTC State Bus (~3.5h <5h Pass)"},
         ],
         "photos": [
             {
@@ -95,8 +95,8 @@ GEO_CONFIG = {
         "categories": ["River Adventure", "Hills & Forests", "Wildlife"],
         "coordinates": {"lat": 15.26667, "lng": 74.61667, "label": "Dandeli (Karnataka)"},
         "corridor": [
-            {"from": ORIGIN_COORDS, "to": {"lat": 15.34776, "lng": 75.13378, "label": "Hubballi Jn"}, "mode": "train", "label": "Daily Train 17320 HYB–UBL (14h05m)"},
-            {"from": {"lat": 15.34776, "lng": 75.13378, "label": "Hubballi"}, "to": {"lat": 15.26667, "lng": 74.61667, "label": "Dandeli"}, "mode": "cab", "label": "Local Bus / Cab (74.1 km / 1h50m)"},
+            {"from": ORIGIN_COORDS, "to": {"lat": 15.34776, "lng": 75.13378, "label": "Hubballi Jn"}, "mode": "train", "label": "3A Train 17320 HYB–UBL (14h05m)"},
+            {"from": {"lat": 15.34776, "lng": 75.13378, "label": "Hubballi"}, "to": {"lat": 15.26667, "lng": 74.61667, "label": "Dandeli"}, "mode": "cab", "label": "Feeder Bus / Cab (74.1 km / 1h50m)"},
         ],
         "photos": [
             {
@@ -117,7 +117,7 @@ GEO_CONFIG = {
         "categories": ["Beaches", "Water Sports", "Coastal Hills"],
         "coordinates": {"lat": 11.93381, "lng": 79.82979, "label": "Pondicherry (Puducherry)"},
         "corridor": [
-            {"from": ORIGIN_COORDS, "to": {"lat": 11.93381, "lng": 79.82979, "label": "Puducherry"}, "mode": "bus", "label": "Direct AC Sleeper Bus (~14.5–15.5h) / Train 17654 Back"},
+            {"from": ORIGIN_COORDS, "to": {"lat": 11.93381, "lng": 79.82979, "label": "Puducherry"}, "mode": "bus", "label": "Direct AC Sleeper Bus (~14.5–15.5h)"},
         ],
         "photos": [
             {
@@ -138,7 +138,7 @@ GEO_CONFIG = {
         "categories": ["Beaches", "Wildlife", "Hills & Forests"],
         "coordinates": {"lat": 19.25861, "lng": 84.90517, "label": "Gopalpur-on-Sea (Odisha)"},
         "corridor": [
-            {"from": ORIGIN_COORDS, "to": {"lat": 19.31151, "lng": 84.7929, "label": "Brahmapur (BAM)"}, "mode": "train", "label": "12704/12703 Falaknuma SF (15.5–17h)"},
+            {"from": ORIGIN_COORDS, "to": {"lat": 19.31151, "lng": 84.7929, "label": "Brahmapur (BAM)"}, "mode": "train", "label": "3E/2A 12704/12703 Falaknuma SF (15.5–17h)"},
             {"from": {"lat": 19.31151, "lng": 84.7929, "label": "Brahmapur"}, "to": {"lat": 19.25861, "lng": 84.90517, "label": "Gopalpur"}, "mode": "cab", "label": "Drive 16 km (25–30m) + Chilika (47.9 km)"},
         ],
         "photos": [
@@ -160,7 +160,7 @@ GEO_CONFIG = {
         "categories": ["River Adventure", "Beaches", "Water Sports"],
         "coordinates": {"lat": 18.64813, "lng": 72.87579, "label": "Alibaug & Kolad (Maharashtra)"},
         "corridor": [
-            {"from": ORIGIN_COORDS, "to": {"lat": 18.9398, "lng": 72.8355, "label": "Mumbai CSMT / Gateway"}, "mode": "train", "label": "12702/12701 Hussainsagar SF (~14h)"},
+            {"from": ORIGIN_COORDS, "to": {"lat": 18.9398, "lng": 72.8355, "label": "Mumbai CSMT / Gateway"}, "mode": "train", "label": "3A 12702/11019 Rail (~14h)"},
             {"from": {"lat": 18.9398, "lng": 72.8355, "label": "Gateway of India"}, "to": {"lat": 18.64813, "lng": 72.87579, "label": "Alibaug (via Mandwa)"}, "mode": "ferry", "label": "Mandwa Ferry (1h) + Bus & Kolad Cabs (63.9 km)"},
         ],
         "photos": [
@@ -203,8 +203,8 @@ GEO_CONFIG = {
         "categories": ["Hills & Forests", "Trekking"],
         "coordinates": {"lat": 13.32231, "lng": 75.774, "label": "Chikkamagaluru (Karnataka)"},
         "corridor": [
-            {"from": ORIGIN_COORDS, "to": {"lat": 12.97194, "lng": 77.59369, "label": "Bengaluru (KBS)"}, "mode": "train", "label": "Overnight Train / Bus (~10–11h)"},
-            {"from": {"lat": 12.97194, "lng": 77.59369, "label": "Bengaluru"}, "to": {"lat": 13.32231, "lng": 75.774, "label": "Chikkamagaluru"}, "mode": "bus", "label": "KSRTC Bus (~5–5.5h)"},
+            {"from": ORIGIN_COORDS, "to": {"lat": 12.97194, "lng": 77.59369, "label": "Bengaluru (SBC)"}, "mode": "train", "label": "3A Train 12785 (~11h)"},
+            {"from": {"lat": 12.97194, "lng": 77.59369, "label": "Bengaluru"}, "to": {"lat": 13.32231, "lng": 75.774, "label": "Chikkamagaluru"}, "mode": "cab", "label": "2 BLR SUVs (4h39m <5h Pass)"},
         ],
         "photos": [
             {
@@ -219,19 +219,99 @@ GEO_CONFIG = {
             },
         ],
     },
+    "chikhaldara": {
+        "shortName": "Chikhaldara",
+        "state": "Maharashtra",
+        "categories": ["Hills & Forests", "Wildlife", "Trekking"],
+        "coordinates": {"lat": 21.4764, "lng": 77.2758, "label": "Chikhaldara (Satpura Hills)"},
+        "corridor": [
+            {"from": ORIGIN_COORDS, "to": {"lat": 20.93333, "lng": 77.75, "label": "Amravati"}, "mode": "bus", "label": "AC Sleeper Bus (10.25–11h)"},
+            {"from": {"lat": 20.93333, "lng": 77.75, "label": "Amravati"}, "to": {"lat": 21.4764, "lng": 77.2758, "label": "Chikhaldara"}, "mode": "bus", "label": "MSRTC / SUVs (102 km / 2h38m <5h Pass)"},
+        ],
+        "photos": [
+            {
+                "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Melghat_Tiger_Reserve.JPG/1280px-Melghat_Tiger_Reserve.JPG",
+                "caption": "Melghat Tiger Reserve & Satpura Canopy, Chikhaldara",
+                "credit": "Wikimedia Commons",
+            },
+            {
+                "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Grevillea_robusta_at_Chikhaldara%2C_Maharashtra02.jpg/1280px-Grevillea_robusta_at_Chikhaldara%2C_Maharashtra02.jpg",
+                "caption": "Chikhaldara Coffee & Silver-Oak Hillslopes",
+                "credit": "Wikimedia Commons",
+            },
+        ],
+    },
     "korba": {
         "shortName": "Korba",
         "state": "Chhattisgarh",
         "categories": ["Hills & Forests", "Lakes & City"],
         "coordinates": {"lat": 22.3458, "lng": 82.69633, "label": "Korba (Chhattisgarh)"},
         "corridor": [
-            {"from": ORIGIN_COORDS, "to": {"lat": 21.23333, "lng": 81.63333, "label": "Raipur Jn"}, "mode": "train", "label": "12771/12772 SF Exp (14h40m–15h45m, Fri dep)"},
+            {"from": ORIGIN_COORDS, "to": {"lat": 21.23333, "lng": 81.63333, "label": "Raipur Jn"}, "mode": "train", "label": "3A 12771/12772 SF Exp (14h40m–15h45m, Fri dep)"},
             {"from": {"lat": 21.23333, "lng": 81.63333, "label": "Raipur"}, "to": {"lat": 22.3458, "lng": 82.69633, "label": "Korba"}, "mode": "bus", "label": "Road Transfer (229 km / 4h47m — Total >20h!)"},
         ],
         "photos": [
             {
                 "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/The_Picture_of_Beautiful_Place_Satrenga_taken_by_me.jpg/1280px-The_Picture_of_Beautiful_Place_Satrenga_taken_by_me.jpg",
                 "caption": "Satrenga Backwaters, Hasdeo Bango Reservoir",
+                "credit": "Wikimedia Commons",
+            },
+        ],
+    },
+    "ananthagiri-kotpally": {
+        "shortName": "Ananthagiri & Kotpally",
+        "state": "Telangana",
+        "categories": ["Hills & Forests", "Water Sports", "Trekking"],
+        "coordinates": {"lat": 17.312, "lng": 77.863, "label": "Ananthagiri Hills (Vikarabad)"},
+        "corridor": [
+            {"from": ORIGIN_COORDS, "to": {"lat": 17.312, "lng": 77.863, "label": "Ananthagiri & Kotpally"}, "mode": "cab", "label": "2 Retained Cabs via ORR (115 km / 2h20m + 29 km Kotpally)"},
+        ],
+        "photos": [
+            {
+                "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Ananthagiri_Hills.JPG/1280px-Ananthagiri_Hills.JPG",
+                "caption": "Ananthagiri Forested Valley, Vikarabad",
+                "credit": "Wikimedia Commons",
+            },
+            {
+                "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Kayaking_Kotepally.jpg/1280px-Kayaking_Kotepally.jpg",
+                "caption": "Kayaking on Kotpally Reservoir",
+                "credit": "Wikimedia Commons",
+            },
+        ],
+    },
+    "medak-pocharam": {
+        "shortName": "Medak & Pocharam",
+        "state": "Telangana",
+        "categories": ["Hills & Forests", "Wildlife", "Trekking"],
+        "coordinates": {"lat": 18.04531, "lng": 78.26078, "label": "Medak & Pocharam (Telangana)"},
+        "corridor": [
+            {"from": ORIGIN_COORDS, "to": {"lat": 18.04531, "lng": 78.26078, "label": "Medak & Pocharam"}, "mode": "cab", "label": "2 Retained Cabs via NH 765D (91.4 km / 1h47m)"},
+        ],
+        "photos": [
+            {
+                "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Medak_Fort_by_Varsha_Bhargavi_Kondapalli_02.jpg/1280px-Medak_Fort_by_Varsha_Bhargavi_Kondapalli_02.jpg",
+                "caption": "Medak Hill Fort Ramparts, Telangana",
+                "credit": "Wikimedia Commons",
+            },
+            {
+                "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Pocharam_Sanctuary_1.jpg/1280px-Pocharam_Sanctuary_1.jpg",
+                "caption": "Pocharam Wildlife Sanctuary & Dam",
+                "credit": "Wikimedia Commons",
+            },
+        ],
+    },
+    "somasila": {
+        "shortName": "Somasila Backwaters",
+        "state": "Telangana",
+        "categories": ["River Adventure", "Lakes & City", "Hills & Forests"],
+        "coordinates": {"lat": 16.0507, "lng": 78.3238, "label": "Somasila Backwaters (Kollapur)"},
+        "corridor": [
+            {"from": ORIGIN_COORDS, "to": {"lat": 16.0507, "lng": 78.3238, "label": "Somasila (Krishna River)"}, "mode": "cab", "label": "2 Retained Cabs via ORR/NH765 (211 km / 3h31m)"},
+        ],
+        "photos": [
+            {
+                "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Srisailam_Dam_%28Perspective%29.jpg/1280px-Srisailam_Dam_%28Perspective%29.jpg",
+                "caption": "Krishna River Gorge & Backwaters Region",
                 "credit": "Wikimedia Commons",
             },
         ],
@@ -248,7 +328,11 @@ TAB_MAP = {
     "kolad-alibaug": ("Kolad & Alibaug", ["Kolad & Alibaug"]),
     "udupi-mulki": ("Udupi & Mulki", ["Udupi & Mulki"]),
     "chikkamagaluru": ("Chikkamagaluru", ["Chikkamagaluru"]),
+    "chikhaldara": ("Chikhaldara", ["Chikhaldara"]),
     "korba": ("Korba", ["Korba"]),
+    "ananthagiri-kotpally": ("Ananthagiri & Kotpally", ["Ananthagiri & Kotpally"]),
+    "medak-pocharam": ("Medak & Pocharam", ["Medak & Pocharam"]),
+    "somasila": ("Somasila", ["Somasila"]),
 }
 
 
@@ -290,17 +374,24 @@ def slug_from_overview_name(name: str) -> str:
         return "udupi-mulki"
     if "chikkamagaluru" in n:
         return "chikkamagaluru"
+    if "chikhaldara" in n:
+        return "chikhaldara"
     if "korba" in n:
         return "korba"
+    if "ananthagiri" in n or "kotpally" in n:
+        return "ananthagiri-kotpally"
+    if "medak" in n or "pocharam" in n:
+        return "medak-pocharam"
+    if "somasila" in n:
+        return "somasila"
     return re.sub(r"[^a-z0-9]+", "-", n).strip("-")
 
 
 def parse_hours_range(text: str):
-    # Extract numbers followed by h/hr/hrs
-    matches = re.findall(r"(\d+(?:\.\d+)?)\s*(?:h|hr|hrs)\b", text.lower())
+    t = text.lower()
+    matches = re.findall(r"(\d+(?:\.\d+)?)\s*(?:h|hr|hrs)\b", t)
     nums = [float(x) for x in matches]
-    # Also handle ranges like "15–16.5h" or "16-17.5h"
-    range_matches = re.findall(r"(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)\s*(?:h|hr|hrs)\b", text.lower())
+    range_matches = re.findall(r"(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)\s*(?:h|hr|hrs)\b", t)
     for a, b in range_matches:
         nums.extend([float(a), float(b)])
     if not nums:
@@ -310,9 +401,9 @@ def parse_hours_range(text: str):
 
 def parse_cap_status(cap_text: str):
     t = cap_text.lower()
-    if "violates" in t or "no —" in t or "fails" in t and "yes" not in t:
+    if "violates" in t or "no —" in t or ("fails" in t and "yes" not in t and "borderline" not in t):
         return "violates_20"
-    if "yes (≤14h" in t or "yes (<=14h" in t:
+    if "yes (≤14h" in t or "yes (<=14h" in t or "well under 14h" in t or "borderline 14h" in t:
         return "pass_14"
     if "borderline" in t:
         return "borderline_18"
@@ -323,9 +414,9 @@ def parse_budget_status(fit_text: str, is_demoted: bool):
     if is_demoted:
         return "demoted"
     t = fit_text.lower()
-    if "fits ₹6k" in t or "fits ₹6.7" in t or "early-bird" in t or "slightly over" in t or "over cap in 3e" in t or "via hubballi rail" in t:
-        if "strong fit" in t or t.startswith("fits ₹6k–₹8k ("):
-            return "fits"
+    if "easy fit" in t or "strong fit" in t or "significant savings" in t or t.startswith("fits ₹6k–₹8k ("):
+        return "fits"
+    if "razor-thin" in t or "slightly over" in t or "fits ₹7." in t or "fits ₹6." in t:
         return "conditional"
     if "over ₹8k" in t or "over cap" in t:
         return "over"
@@ -334,14 +425,8 @@ def parse_budget_status(fit_text: str, is_demoted: bool):
 
 def parse_cost_bounds(cost_text: str):
     t = cost_text.replace(",", "")
-    if not t or "₹0" in t and not re.search(r"₹\s*[1-9]", t):
-        # check if there's an alternate paid figure
-        vals = [int(x) for x in re.findall(r"₹\s*(\d+)", t)]
-        if not vals:
-            return (0, 0)
-        return (min(vals), max(vals))
     vals = [int(x) for x in re.findall(r"₹\s*(\d+)", t)]
-    if not vals:
+    if not vals and "₹0" not in t:
         vals = [int(x) for x in re.findall(r"\b(\d{2,4})\b", t)]
     if not vals:
         return (0, 0)
@@ -350,13 +435,13 @@ def parse_cost_bounds(cost_text: str):
 
 def classify_scenario_tier(name: str):
     n = name.lower()
-    if "disqualified" in n or "direct bus" in n or "peak" in n or "full-surf" in n or "comfort" in n and "10" in n:
-        if "direct" in n or "peak" in n or "disqualified" in n:
+    if "disqualified" in n or "direct" in n or "peak" in n or "surge" in n or "full surf" in n:
+        if "direct" in n or "peak" in n or "surge" in n or "disqualified" in n:
             return "direct_bus"
         return "premium"
-    if "budget" in n or "lean" in n or "smart-split" in n or "rail-smart" in n or "sl" in n:
+    if "ultra" in n or "budget" in n or "lean" in n or "tsrtc" in n or "tgsrtc" in n or "rail backup" in n or "baseline" in n:
         return "budget"
-    if "balanced" in n or "early-bird" in n or "hybrid" in n or "bus via" in n or "bus-friendly" in n:
+    if "balanced" in n or "comfort" in n or "retained cabs" in n or "3a" in n or "vihan" in n:
         return "balanced"
     return "premium"
 
@@ -382,11 +467,9 @@ def parse_destination_tab(ws, dest_id: str):
         a = row[0]
         a_low = a.lower()
 
-        # Skip title rows
         if r_num <= 2:
             continue
 
-        # Detect section banners reliably, including tabs where an edit overwrote SECTION 3 / 5 banners
         if a_low.startswith("section 1:"):
             section = "routes"
             continue
@@ -405,7 +488,6 @@ def parse_destination_tab(ws, dest_id: str):
             and section == "commute"
         ):
             section = "activities"
-            # Wait: check if this row itself only has column A (it was overwritten as a banner!)
             if not any(row[1:]):
                 continue
         if "food & cafe options" in a_low:
@@ -421,7 +503,7 @@ def parse_destination_tab(ws, dest_id: str):
             section = "budget"
             continue
 
-        # Special recovery: Nagpur row 34 (Khindsi Lake) sits right after SECTION 6 banner
+        # Special recovery: Nagpur Khindsi Lake sits below SECTION 6 banner
         if dest_id == "nagpur" and "[water sports" in a_low and "khindsi" in a_low:
             cmin, cmax = parse_cost_bounds(row[3])
             activities.append({
@@ -439,15 +521,13 @@ def parse_destination_tab(ws, dest_id: str):
             })
             continue
 
-        # Skip table column header rows & summary averages
         if a in (
             "Route Option", "Time Window", "Category", "Commute Mode", "Mode",
-            "Activity / Spot", "Stage #", "Scenario", "Place", "Average Across Scenarios",
-            "[Activity Selection Strategy] Group Curation Guide"
+            "Activity / Spot", "Stage #", "Stage", "Scenario", "Place",
+            "Average Across Scenarios", "[Activity Selection Strategy] Group Curation Guide"
         ):
             continue
         if a.startswith("Option A:") and "Direct Overnight Bus Flow" in a:
-            # Gokarna dual-column arrival header
             continue
 
         if section == "food_skip":
@@ -455,7 +535,13 @@ def parse_destination_tab(ws, dest_id: str):
 
         if section == "routes" and row[1]:
             is_rec = "best overall" in a_low or "recommended" in a_low
-            is_disq = "demoted" in a_low or "fails" in row[5].lower() or "breaches" in row[3].lower() or "not recommended" in a_low
+            is_disq = (
+                "demoted" in a_low
+                or "fails" in row[5].lower()
+                or "breaches" in row[3].lower()
+                or "not recommended" in a_low
+                or "disqualified" in a_low
+            )
             route_options.append({
                 "option": a,
                 "outbound": row[1],
@@ -470,20 +556,17 @@ def parse_destination_tab(ws, dest_id: str):
 
         elif section == "arrival":
             if dest_id == "gokarna" and row[3]:
-                # Gokarna side-by-side Option A (A-C) and Option B (D-G)
                 arrival_flow.append({"window": "Option A · Early Bus", "milestone": a.split("—")[0].strip(), "details": a})
                 arrival_flow.append({"window": "Option B · Hubballi Train", "milestone": row[3].split("—")[0].strip(), "details": row[3]})
             elif row[1] or row[2]:
-                # Skip Nagpur stale row 13 "Connection Discount" in favor of row 14 "Official Fee"
                 if dest_id == "nagpur" and "connection discount" in row[1].lower():
                     continue
                 arrival_flow.append({"window": a, "milestone": row[1], "details": row[2]})
 
         elif section == "stays" and row[1]:
-            # Skip Udupi R17 header-corrupted row (duplicate of Mantra Surf Club), Pondi R18 duplicate White Pearl
             if dest_id == "udupi-mulki" and row[4] == "Baseline Nightly Rate":
                 continue
-            if dest_id == "pondi" or dest_id == "pondicherry":
+            if dest_id == "pondicherry":
                 if any(st["name"] == row[1] for st in stays):
                     continue
             stays.append({
@@ -498,11 +581,14 @@ def parse_destination_tab(ws, dest_id: str):
             })
 
         elif section == "commute":
-            # Note column D holds cost (index 3) in most tabs, or row[1]/row[2]/row[3]
             if dest_id == "gokarna":
                 cost_str = row[3]
                 breakdown = f"{row[1]} — {row[2]}".strip(" —")
                 pros = f"{row[4]} | Pros: {row[5]} | Watch-out: {row[6]}"
+            elif dest_id == "chikhaldara":
+                cost_str = row[2]
+                breakdown = row[1]
+                pros = row[3]
             elif dest_id == "nagpur" and not row[2] and row[3]:
                 cost_str = row[3]
                 breakdown = row[1]
@@ -510,11 +596,9 @@ def parse_destination_tab(ws, dest_id: str):
                 if "nagpur metro" in a_low:
                     mode_name = a
                 else:
-                    mode_name = "Nagpur Metro + 2 Tadoba Cabs (Official Plan)"
-                    breakdown = f"{a} — {row[1]}"
                     local_commute.append({
-                        "mode": mode_name,
-                        "breakdown": breakdown,
+                        "mode": "Nagpur Metro + 2 Tadoba Cabs (Official Plan)",
+                        "breakdown": f"{a} — {row[1]}",
                         "threeDayPerPerson": cost_str,
                         "prosCons": pros,
                         "isRecommended": True,
@@ -534,13 +618,11 @@ def parse_destination_tab(ws, dest_id: str):
                 })
 
         elif section == "activities" and row[1]:
-            # Deduplicate audit edits
             if dest_id == "nagpur" and "discounted" in a_low and "tadoba" in a_low:
                 continue
             if dest_id == "gopalpur-chilika" and "mahendragiri" in a_low and any("mahendragiri" in x["name"].lower() for x in activities):
                 continue
             if dest_id == "udupi-mulki" and "1,005" in a_low:
-                # normalize duplicate 1,005 vs 1,100
                 a = a.replace("1,005", "1,100")
             if dest_id == "gokarna":
                 vibe = row[4]
@@ -552,7 +634,7 @@ def parse_destination_tab(ws, dest_id: str):
                 notes = row[5]
             cmin, cmax = parse_cost_bounds(row[3])
             v_low = (vibe + " " + a).lower()
-            is_eve = any(k in v_low for k in ("nightlife", "evening", "chill / group", "group night", "takeover", "lively city night"))
+            is_eve = any(k in v_low for k in ("nightlife", "evening", "chill / group", "group night", "takeover", "lively city night", "campfire", "bonfire", "stargazing"))
             is_seasonal = "seasonal" in row[1].lower() or "unlikely" in row[1].lower()
             activities.append({
                 "id": f"{dest_id}-act-{len(activities)+1}",
@@ -570,12 +652,10 @@ def parse_destination_tab(ws, dest_id: str):
             })
 
         elif section == "checklist" and row[1]:
-            # Clean stale audit duplicates
             if dest_id == "nagpur" and "connection-discounted" in row[3].lower():
                 continue
             if dest_id == "chikkamagaluru" and a == "Stage 1" and "bougainvillea" in row[3].lower():
-                # Use the Stage 1 train booking instruction from the audit note
-                row[3] = "Book all 9 IRCTC seats HYD/SC -> Bengaluru & return before Jan 23–26 fills up; pair with KSRTC BLR <-> CKM."
+                row[3] = "Book all 9 IRCTC 3A seats on 12785 KCG<->SBC & arrange 2 BLR<->CKM SUVs (<5h)."
             if dest_id == "chikkamagaluru" and a == "Stage 2":
                 row[3] = row[3].replace("EGR Classic (6BHK)", "The Vintage / Bougainvillea / Ambar Villa")
             if dest_id == "kolad-alibaug" and "captian" in row[3].lower():
@@ -593,19 +673,18 @@ def parse_destination_tab(ws, dest_id: str):
             })
 
         elif section == "vendors" and row[1]:
-            # Deduplicate audit-replaced rows
             if dest_id == "nagpur" and "connection contact" in row[1].lower():
                 continue
             if dest_id == "korba" and any(v["category"] == a and "not confirmed" in v["notes"].lower() for v in vendors):
                 continue
-            if dest_id == "kolad-alibaug" and ("captian" in row[1].lower() or "sai krupa" in row[1].lower() and a == "Inter-Town Cabs"):
+            if dest_id == "kolad-alibaug" and ("captian" in row[1].lower() or ("sai krupa" in row[1].lower() and a == "Inter-Town Cabs")):
                 if "captian" in row[1].lower():
                     row[1] = "Privy Stays Triangulla Villa, Ekostay Jungle Beach, Anandi Gopal, Casa Sereno"
                 else:
                     row[1] = "GozoCabs / Local Alibaug Cab Operators"
             if dest_id == "chikkamagaluru" and "egr classic" in row[1].lower():
                 row[1] = "Bougainvillea Homestay, The Vintage Chikkamagaluru, Ambar Villa, I Palace, Henry Corner"
-            if dest_id == "pondicherry" and ("white pearl residency, lia" in row[1].lower() or "pondicherry" == dest_id and a == "Stays" and "white pearl villa" in row[1].lower()):
+            if dest_id == "pondicherry" and ("white pearl residency, lia" in row[1].lower() or (a == "Stays" and "white pearl villa" in row[1].lower())):
                 if a == "Wetlands & Forest Tours":
                     row[1] = "Ousteri Lake Boat House / Auroville Botanical Gardens"
                 else:
@@ -690,14 +769,26 @@ def parse_workbook(xlsx_path: str):
         }
         sources_by_dest.setdefault(dest_key, []).append(item)
 
-    # 3. Destination Ideas Overview
+    # 3. Destination Ideas Overview (3D/2N rows + 2D/1N rows)
     ws_ov = wb["Destination Ideas"]
     destinations = []
-    for r in range(9, 19):
+    current_tier = "3d2n"
+
+    for r in range(9, ws_ov.max_row + 1):
         raw_name = s(ws_ov.cell(r, 2).value)
-        if not raw_name or "average" in raw_name.lower():
+        if not raw_name:
             continue
+        low = raw_name.lower()
+        if "2d / 1n" in low or "short weekend" in low:
+            current_tier = "2d1n"
+            continue
+        if raw_name == "Destination" or "average" in low:
+            continue
+
         dest_id = slug_from_overview_name(raw_name)
+        if dest_id not in GEO_CONFIG:
+            continue
+
         geo = GEO_CONFIG[dest_id]
         tab_name, src_keys = TAB_MAP[dest_id]
         tab_data = parse_destination_tab(wb[tab_name], dest_id)
@@ -706,7 +797,7 @@ def parse_workbook(xlsx_path: str):
         min_h, max_h = parse_hours_range(hours_text)
         cap_text = s(ws_ov.cell(r, 6).value)
         fit_text = s(ws_ov.cell(r, 18).value)
-        is_demoted = "demoted" in s(ws_ov.cell(r, 21).value).lower() or "violates" in cap_text.lower()
+        is_demoted = "demoted" in s(ws_ov.cell(r, 21).value).lower() or "violates 18h" in cap_text.lower()
         stay_cost = round(num(ws_ov.cell(r, 13).value))
         intercity_cost = round(num(ws_ov.cell(r, 12).value))
         commute_cost = round(num(ws_ov.cell(r, 14).value))
@@ -723,6 +814,8 @@ def parse_workbook(xlsx_path: str):
             "name": raw_name,
             "shortName": geo["shortName"],
             "state": geo["state"],
+            "durationTier": current_tier,
+            "durationLabel": "2D / 1N" if current_tier == "2d1n" else "3D / 2N",
             "terrainVibe": s(ws_ov.cell(r, 3).value),
             "categories": geo["categories"],
             "coordinates": geo["coordinates"],
@@ -767,13 +860,12 @@ def parse_workbook(xlsx_path: str):
             "photos": geo["photos"],
         })
 
-    # Row 19 summary averages
     summary_avgs = {
-        "intercity": round(num(ws_ov.cell(19, 12).value)),
-        "stay2N": round(num(ws_ov.cell(19, 13).value)),
-        "localCommute": round(num(ws_ov.cell(19, 14).value)),
-        "foodAndActivities": round(num(ws_ov.cell(19, 15).value)),
-        "total": round(num(ws_ov.cell(19, 16).value)),
+        "intercity": round(num(ws_ov.cell(20, 12).value)),
+        "stay2N": round(num(ws_ov.cell(20, 13).value)),
+        "localCommute": round(num(ws_ov.cell(20, 14).value)),
+        "foodAndActivities": round(num(ws_ov.cell(20, 15).value)),
+        "total": round(num(ws_ov.cell(20, 16).value)),
     }
 
     return {
@@ -782,7 +874,7 @@ def parse_workbook(xlsx_path: str):
             "subtitle": s(ws_ov.cell(3, 2).value),
             "origin": "BITS Pilani Hyderabad Campus (Hyderabad / Secunderabad)",
             "originCoords": ORIGIN_COORDS,
-            "datesSummary": "Leave Sat Jan 23 eve – Return Wed Jan 27 morn (3D/2N on-ground)",
+            "datesSummary": "3D/2N Jan 23–27, 2027 (11 destinations) + 2D/1N Weekends (3 nearby)",
             "groupSize": 9,
             "groupComposition": "9 travelers (4 girls, 5 boys)",
             "budgetCap": {"min": 6000, "max": 8000, "groupMax": 72000},
@@ -802,7 +894,7 @@ def main():
     if len(sys.argv) > 1:
         xlsx_path = sys.argv[1]
     else:
-        xlsx_path = os.path.join(os.environ.get("TEMP", "/tmp"), "trip_sheet_final.xlsx")
+        xlsx_path = os.path.join(os.environ.get("TEMP", "/tmp"), "trip_sheet_v2.xlsx")
         print(f"Downloading Google Sheet to {xlsx_path} ...")
         req = urllib.request.Request(EXPORT_URL, headers={"User-Agent": "CnF2027TripSync/1.0"})
         with urllib.request.urlopen(req, timeout=30) as resp, open(xlsx_path, "wb") as f:
@@ -816,9 +908,9 @@ def main():
     print(f"Synced {len(data['destinations'])} destinations -> {OUT_PATH}")
     for d in data["destinations"]:
         print(
-            f"  - {d['shortName']:18s} | ₹{d['overviewCost']['total']:>5d} | "
-            f"routes={len(d['routeOptions'])} stays={len(d['stays'])} acts={len(d['activities'])} "
-            f"scenarios={len(d['budgetScenarios'])} sources={len(d['sources'])}"
+            f"  - [{d['durationLabel']}] {d['shortName']:22s} | ₹{d['overviewCost']['total']:>5d} | "
+            f"{d['overviewCost']['budgetStatus']:11s} | routes={len(d['routeOptions'])} stays={len(d['stays'])} "
+            f"acts={len(d['activities'])} scen={len(d['budgetScenarios'])} src={len(d['sources'])}"
         )
 
 

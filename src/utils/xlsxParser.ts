@@ -24,7 +24,11 @@ function slugForName(name: string): string {
   if (n.includes('kolad') || n.includes('alibaug')) return 'kolad-alibaug';
   if (n.includes('udupi') || n.includes('mulki')) return 'udupi-mulki';
   if (n.includes('chikkamagaluru')) return 'chikkamagaluru';
+  if (n.includes('chikhaldara')) return 'chikhaldara';
   if (n.includes('korba')) return 'korba';
+  if (n.includes('ananthagiri') || n.includes('kotpally')) return 'ananthagiri-kotpally';
+  if (n.includes('medak') || n.includes('pocharam')) return 'medak-pocharam';
+  if (n.includes('somasila')) return 'somasila';
   return n.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 

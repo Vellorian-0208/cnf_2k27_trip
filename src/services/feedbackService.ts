@@ -63,6 +63,7 @@ export async function submitFeedback(
     author: string;
     vote: VoteOption;
     comment: string;
+    tags?: string[];
   }
 ): Promise<{ entry: FeedbackEntry; source: 'remote' | 'local'; error?: string }> {
   const fallbackEntry: FeedbackEntry = {
@@ -71,6 +72,7 @@ export async function submitFeedback(
     author: payload.author,
     vote: payload.vote,
     comment: payload.comment,
+    tags: payload.tags,
     createdAt: new Date().toISOString(),
   };
 
@@ -81,7 +83,6 @@ export async function submitFeedback(
   }
 
   try {
-    // text/plain prevents CORS preflight OPTIONS errors with Google Apps Script Web Apps
     const res = await fetch(scriptUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },

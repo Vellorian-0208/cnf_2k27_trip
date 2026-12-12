@@ -11,17 +11,20 @@ import {
   MessageSquare,
   RotateCcw,
   Ship,
+  ThumbsUp,
   TrainFront,
   X,
 } from 'lucide-react';
-import type { Coordinates, Destination, FeedbackEntry } from '../types/trip';
+import type { Coordinates, Destination, FeedbackEntry, VoteOption } from '../types/trip';
 import { formatINR, getScenarioForMode, type CostMode } from '../utils/scoring';
+import { buildConsensusMap } from '../utils/reviewIntelligence';
 
 export type MapFilter =
   | 'all'
+  | '3d2n'
+  | '2d1n'
   | 'fits_8k'
   | 'pref_14h'
-  | 'flex_18h'
   | 'beaches'
   | 'hills_forest'
   | 'favorites';
@@ -39,6 +42,15 @@ interface IndiaMapViewProps {
   costMode: CostMode;
   onChangeCostMode: (mode: CostMode) => void;
   feedbackEntries: FeedbackEntry[];
+  travelerName: string;
+  onChangeTravelerName: (name: string) => void;
+  onSubmitFeedback: (payload: {
+    destinationId: string;
+    author: string;
+    vote: VoteOption;
+    comment: string;
+  }) => Promise<void>;
+  onOpenReviews: () => void;
 }
 
 function modeIcon(mode: string) {
@@ -47,7 +59,7 @@ function modeIcon(mode: string) {
   return <Bus className="h-3.5 w-3.5 text-amber-400" />;
 }
 
-const PIN_LABEL_SIDE: Record<string, 'left' | 'right' | 'top'> = {
+const PIN_LABEL_SIDE: Record<string, 'left' | 'right' | 'top' | 'bottom'> = {
   'kolad-alibaug': 'left',
   goa: 'left',
   gokarna: 'left',
@@ -58,6 +70,10 @@ const PIN_LABEL_SIDE: Record<string, 'left' | 'right' | 'top'> = {
   'gopalpur-chilika': 'right',
   korba: 'right',
   nagpur: 'top',
+  chikhaldara: 'left',
+  'medak-pocharam': 'top',
+  'ananthagiri-kotpally': 'left',
+  somasila: 'bottom',
 };
 
 export function IndiaMapView({
@@ -73,6 +89,10 @@ export function IndiaMapView({
   costMode,
   onChangeCostMode,
   feedbackEntries,
+  travelerName,
+  onChangeTravelerName,
+  onSubmitFeedback,
+  onOpenReviews,
 }: IndiaMapViewProps) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -80,13 +100,16 @@ export function IndiaMapView({
   const routeLayerRef = useRef<L.LayerGroup | null>(null);
 
   const [filter, setFilter] = useState<MapFilter>('all');
+  const [quickLikePrompt, setQuickLikePrompt] = useState(false);
+  const [likingBusy, setLikingBusy] = useState(false);
 
   const filteredDestinations = useMemo(() => {
     return destinations.filter((d) => {
       const scen = getScenarioForMode(d, costMode);
+      if (filter === '3d2n') return d.durationTier === '3d2n';
+      if (filter === '2d1n') return d.durationTier === '2d1n';
       if (filter === 'fits_8k') return !d.isDemoted && scen.cost <= 8000;
       if (filter === 'pref_14h') return d.transitSummary.capStatus === 'pass_14';
-      if (filter === 'flex_18h') return d.transitSummary.capStatus !== 'violates_20';
       if (filter === 'beaches') return d.categories.some((c) => c.toLowerCase().includes('beach'));
       if (filter === 'hills_forest')
         return d.categories.some(
@@ -102,18 +125,12 @@ export function IndiaMapView({
     [destinations, selectedId]
   );
 
-  const voteCounts = useMemo(() => {
-    const counts = new Map<string, { upvotes: number; comments: number }>();
-    for (const e of feedbackEntries) {
-      const cur = counts.get(e.destinationId) || { upvotes: 0, comments: 0 };
-      if (e.vote === 'top_pick' || e.vote === 'interested') cur.upvotes += 1;
-      if (e.comment) cur.comments += 1;
-      counts.set(e.destinationId, cur);
-    }
-    return counts;
-  }, [feedbackEntries]);
+  const consensusMap = useMemo(() => buildConsensusMap(feedbackEntries), [feedbackEntries]);
 
-  // Initialize Leaflet map once
+  useEffect(() => {
+    setQuickLikePrompt(false);
+  }, [selectedId]);
+
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return;
 
@@ -128,7 +145,6 @@ export function IndiaMapView({
 
     L.control.zoom({ position: 'bottomleft' }).addTo(map);
 
-    // Zero-API-key dark basemap: Esri World Dark Gray Base + Reference labels
     L.tileLayer(
       'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
       {
@@ -162,7 +178,6 @@ export function IndiaMapView({
     };
   }, []);
 
-  // Render Origin + Destination Markers whenever filters, costMode, selection, or favorites change
   useEffect(() => {
     const map = mapRef.current;
     const layer = layerGroupRef.current;
@@ -181,7 +196,7 @@ export function IndiaMapView({
             <span class="origin-pulse" style="position:absolute;inset:-4px;border-radius:9999px;background:rgba(34,211,238,0.45);"></span>
             <span style="width:12px;height:12px;border-radius:9999px;background:#22d3ee;border:2px solid #070b12;box-shadow:0 0 12px #22d3ee;"></span>
           </div>
-          <div style="background:rgba(8,13,23,0.9);border:1px solid rgba(34,211,238,0.45);color:#cffafe;padding:3px 9px;border-radius:9999px;font-size:11px;font-weight:600;white-space:nowrap;backdrop-filter:blur(8px);box-shadow:0 8px 20px rgba(0,0,0,0.45);">
+          <div style="background:rgba(8,13,23,0.92);border:1px solid rgba(34,211,238,0.45);color:#cffafe;padding:3px 9px;border-radius:9999px;font-size:11px;font-weight:600;white-space:nowrap;backdrop-filter:blur(8px);box-shadow:0 8px 20px rgba(0,0,0,0.45);">
             START · Hyderabad
           </div>
         </div>
@@ -192,21 +207,21 @@ export function IndiaMapView({
       .bindTooltip(
         `<div style="padding:10px 12px;min-width:210px;">
           <div style="font-weight:700;color:#22d3ee;font-size:12px;">BITS Pilani Hyderabad / Secunderabad</div>
-          <div style="color:#94a3b8;font-size:11px;margin-top:3px;">Depart Sat Jan 23 Eve · Return Wed Jan 27 Morn</div>
+          <div style="color:#94a3b8;font-size:11px;margin-top:3px;">3D/2N: Jan 23–27, 2027 · 2D/1N: Regular Weekends</div>
         </div>`,
         { className: 'atlas-tooltip', direction: 'top', offset: [0, -10] }
       )
       .addTo(layer);
 
-    // Destination Pins
     filteredDestinations.forEach((dest) => {
       const scen = getScenarioForMode(dest, costMode);
       const isSelected = dest.id === selectedId;
       const isFav = favorites.has(dest.id);
-      const counts = voteCounts.get(dest.id);
+      const counts = consensusMap.get(dest.id);
 
-      let dotColor = '#10b981'; // fits
-      let borderColor = 'rgba(16,185,129,0.5)';
+      let dotColor = dest.durationTier === '2d1n' ? '#38bdf8' : '#10b981';
+      let borderColor =
+        dest.durationTier === '2d1n' ? 'rgba(56,189,248,0.55)' : 'rgba(16,185,129,0.5)';
       if (dest.isDemoted || dest.transitSummary.capStatus === 'violates_20') {
         dotColor = '#fb7185';
         borderColor = 'rgba(251,113,133,0.5)';
@@ -215,9 +230,7 @@ export function IndiaMapView({
         borderColor = 'rgba(245,158,11,0.5)';
       }
 
-      if (isSelected) {
-        borderColor = '#fbbf24';
-      }
+      if (isSelected) borderColor = '#fbbf24';
 
       const bg = isSelected ? 'rgba(245,158,11,0.24)' : 'rgba(9,15,27,0.92)';
       const costK = `₹${(scen.cost / 1000).toFixed(1)}k`;
@@ -233,6 +246,11 @@ export function IndiaMapView({
           <span style="font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:${
             scen.cost <= 8000 && !dest.isDemoted ? '#34d399' : '#fbbf24'
           };">${costK}</span>
+          ${
+            counts && counts.totalPositive > 0
+              ? `<span style="color:#67e8f9;font-size:9.5px;font-weight:700;">👍${counts.totalPositive}</span>`
+              : ''
+          }
           ${isFav ? `<span style="color:#fb7185;font-size:9.5px;">♥</span>` : ''}
         </div>
       `;
@@ -251,6 +269,11 @@ export function IndiaMapView({
           ? `<div style="position:relative;width:12px;height:12px;cursor:pointer;">
                <div style="position:absolute;top:0;left:0;">${dotHtml}</div>
                <div style="position:absolute;bottom:16px;left:50%;transform:translateX(-50%);">${pillHtml}</div>
+             </div>`
+          : side === 'bottom'
+          ? `<div style="position:relative;width:12px;height:12px;cursor:pointer;">
+               <div style="position:absolute;top:0;left:0;">${dotHtml}</div>
+               <div style="position:absolute;top:16px;left:50%;transform:translateX(-50%);">${pillHtml}</div>
              </div>`
           : `<div style="position:relative;width:12px;height:12px;cursor:pointer;">
                <div style="position:absolute;top:0;left:0;">${dotHtml}</div>
@@ -277,14 +300,16 @@ export function IndiaMapView({
           : '≤18h Flex';
 
       marker.bindTooltip(
-        `<div style="padding:11px 13px;min-width:235px;max-width:270px;">
+        `<div style="padding:11px 13px;min-width:240px;max-width:275px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <span style="font-weight:700;font-size:13px;color:#f8fafc;">${dest.shortName}</span>
             <span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:${
               scen.cost <= 8000 ? '#34d399' : '#fbbf24'
             };">${formatINR(scen.cost)}/pp</span>
           </div>
-          <div style="font-size:11px;color:#94a3b8;margin-top:3px;">${dest.terrainVibe}</div>
+          <div style="font-size:11px;color:#94a3b8;margin-top:3px;">${dest.durationLabel} · ${
+          dest.terrainVibe
+        }</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;font-size:10.5px;">
             <span style="background:rgba(30,41,59,0.9);color:#cbd5e1;padding:2px 7px;border-radius:6px;">${
               dest.transitSummary.doorToDoorHoursText.split('/')[0].trim()
@@ -293,12 +318,12 @@ export function IndiaMapView({
               dest.transitSummary.capStatus === 'violates_20' ? '#fda4af' : '#67e8f9'
             };padding:2px 7px;border-radius:6px;">${capBadge}</span>
             ${
-              counts && counts.upvotes > 0
-                ? `<span style="background:rgba(245,158,11,0.16);color:#fcd34d;padding:2px 7px;border-radius:6px;">★ ${counts.upvotes} votes</span>`
+              counts && counts.totalPositive > 0
+                ? `<span style="background:rgba(34,211,238,0.16);color:#67e8f9;padding:2px 7px;border-radius:6px;">👍 ${counts.totalPositive} likes</span>`
                 : ''
             }
           </div>
-          <div style="font-size:10.5px;color:#fbbf24;margin-top:7px;">Click pin to view route & zoom in →</div>
+          <div style="font-size:10.5px;color:#fbbf24;margin-top:7px;">Click pin to view route &amp; zoom in →</div>
         </div>`,
         { className: 'atlas-tooltip', direction: 'top', offset: [0, -14] }
       );
@@ -309,9 +334,16 @@ export function IndiaMapView({
 
       marker.addTo(layer);
     });
-  }, [filteredDestinations, originCoords, selectedId, favorites, costMode, voteCounts, onSelectDestination]);
+  }, [
+    filteredDestinations,
+    originCoords,
+    selectedId,
+    favorites,
+    costMode,
+    consensusMap,
+    onSelectDestination,
+  ]);
 
-  // Animate schematic corridor + flyToBounds when a destination is selected (or reset when cleared)
   useEffect(() => {
     const map = mapRef.current;
     const routeLayer = routeLayerRef.current;
@@ -331,23 +363,20 @@ export function IndiaMapView({
       const toPt: L.LatLngExpression = [leg.to.lat, leg.to.lng];
       boundsPoints.push(fromPt, toPt);
 
-      const lineColor =
-        selectedDest.isDemoted
-          ? '#fb7185'
-          : leg.mode === 'train'
-          ? '#22d3ee'
-          : leg.mode === 'ferry'
-          ? '#38bdf8'
-          : '#f59e0b';
+      const lineColor = selectedDest.isDemoted
+        ? '#fb7185'
+        : leg.mode === 'train'
+        ? '#22d3ee'
+        : leg.mode === 'ferry'
+        ? '#38bdf8'
+        : '#f59e0b';
 
-      // Glow underlay
       L.polyline([fromPt, toPt], {
         color: lineColor,
         weight: 6,
         opacity: 0.18,
       }).addTo(routeLayer);
 
-      // Animated dashed route arc
       L.polyline([fromPt, toPt], {
         color: lineColor,
         weight: 2.8,
@@ -356,7 +385,6 @@ export function IndiaMapView({
         className: 'animated-route-line',
       }).addTo(routeLayer);
 
-      // Intermediate hub node if not final destination
       if (idx > 0) {
         const hubIcon = L.divIcon({
           className: 'hub-node',
@@ -379,28 +407,49 @@ export function IndiaMapView({
       map.flyToBounds(bounds, {
         paddingTopLeft: [45, 90],
         paddingBottomRight: isDesktop ? [460, 85] : [35, 290],
-        duration: 1.15,
-        maxZoom: 7,
+        duration: 1.1,
+        maxZoom: selectedDest.durationTier === '2d1n' ? 8 : 7,
       });
     }
   }, [selectedDest]);
 
   const activeScenario = selectedDest ? getScenarioForMode(selectedDest, costMode) : null;
+  const selectedConsensus = selectedDest ? consensusMap.get(selectedDest.id) : undefined;
+
+  async function handleQuickLike() {
+    if (!selectedDest) return;
+    if (!travelerName.trim()) {
+      setQuickLikePrompt(true);
+      return;
+    }
+    setLikingBusy(true);
+    try {
+      await onSubmitFeedback({
+        destinationId: selectedDest.id,
+        author: travelerName.trim(),
+        vote: 'like',
+        comment: '',
+      });
+      setQuickLikePrompt(false);
+    } finally {
+      setLikingBusy(false);
+    }
+  }
 
   return (
     <div className="relative h-[calc(100vh-56px)] w-full overflow-hidden bg-[#070b12]">
-      {/* Leaflet Interactive Map */}
       <div ref={mapContainerRef} className="h-full w-full" />
 
       {/* Top-left Constraint Filters + Cost Scenario Toggle */}
-      <div className="pointer-events-none absolute top-3 right-3 left-3 z-[450] flex flex-col gap-2 sm:top-4 sm:right-auto sm:left-4 sm:max-w-2xl">
-        <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-800/80 bg-[#080d17]/88 p-1.5 backdrop-blur-xl shadow-2xl">
+      <div className="pointer-events-none absolute top-3 right-3 left-3 z-[450] flex flex-col gap-2 sm:top-4 sm:right-auto sm:left-4 sm:max-w-3xl">
+        <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-800/80 bg-[#080d17]/90 p-1.5 backdrop-blur-xl shadow-2xl">
           {(
             [
               ['all', `All (${destinations.length})`],
+              ['3d2n', '3D/2N (11)'],
+              ['2d1n', '2D/1N (3)'],
               ['fits_8k', 'Fits ≤₹8k'],
               ['pref_14h', '≤14h Pref'],
-              ['flex_18h', '≤18h Viable'],
               ['beaches', 'Beaches'],
               ['hills_forest', 'Hills & Rivers'],
               ['favorites', `★ Saved (${favorites.size})`],
@@ -420,15 +469,14 @@ export function IndiaMapView({
           ))}
         </div>
 
-        {/* Scenario Mode Toggle */}
-        <div className="pointer-events-auto inline-flex w-fit flex-wrap items-center gap-1 rounded-xl border border-slate-800/80 bg-[#080d17]/88 px-2 py-1 text-[11px] backdrop-blur-xl">
+        <div className="pointer-events-auto inline-flex w-fit flex-wrap items-center gap-1 rounded-xl border border-slate-800/80 bg-[#080d17]/90 px-2 py-1 text-[11px] backdrop-blur-xl">
           <span className="mr-1 font-medium text-slate-400">Pricing Mode:</span>
           {(
             [
               ['overview', 'Sheet Baseline'],
-              ['budget', 'Rail-Smart / Min'],
-              ['balanced', 'Balanced Comfort'],
-              ['direct_bus', 'Direct Bus'],
+              ['budget', 'Lowest Viable'],
+              ['balanced', 'Balanced'],
+              ['direct_bus', 'Direct Bus / Peak'],
             ] as [CostMode, string][]
           ).map(([mode, label]) => (
             <button
@@ -448,8 +496,7 @@ export function IndiaMapView({
 
       {/* Selected Destination Route & Preview Drawer */}
       {selectedDest && activeScenario && (
-        <aside className="absolute right-3 bottom-16 left-3 z-[460] max-h-[56vh] overflow-y-auto rounded-2xl border border-slate-700/70 bg-[#090f1d]/94 shadow-2xl backdrop-blur-2xl sm:top-4 sm:right-4 sm:bottom-16 sm:left-auto sm:max-h-none sm:w-[410px]">
-          {/* Hero Photo Header */}
+        <aside className="absolute right-3 bottom-16 left-3 z-[460] max-h-[58vh] overflow-y-auto rounded-2xl border border-slate-700/70 bg-[#090f1d]/95 shadow-2xl backdrop-blur-2xl sm:top-4 sm:right-4 sm:bottom-16 sm:left-auto sm:max-h-none sm:w-[410px]">
           <div className="relative h-36 w-full overflow-hidden sm:h-44">
             {selectedDest.photos[0] ? (
               <img
@@ -465,7 +512,7 @@ export function IndiaMapView({
             <div className="absolute top-3 right-3 flex items-center gap-1.5">
               <button
                 onClick={() => onToggleFavorite(selectedDest.id)}
-                title="Favourite destination"
+                title="Save to personal shortlist"
                 className={`rounded-full border p-2 backdrop-blur-md transition ${
                   favorites.has(selectedDest.id)
                     ? 'border-rose-400/50 bg-rose-500/25 text-rose-300'
@@ -488,7 +535,7 @@ export function IndiaMapView({
             <div className="absolute right-4 bottom-3 left-4">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="rounded-full border border-amber-500/35 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-300">
-                  {selectedDest.state}
+                  {selectedDest.durationLabel} · {selectedDest.state}
                 </span>
                 {selectedDest.isDemoted && (
                   <span className="rounded-full border border-rose-500/40 bg-rose-500/20 px-2 py-0.5 text-[10px] font-semibold text-rose-200">
@@ -507,8 +554,7 @@ export function IndiaMapView({
             </div>
           </div>
 
-          <div className="space-y-4 p-4">
-            {/* Key Metric Pills */}
+          <div className="space-y-3.5 p-4">
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-xl border border-slate-800 bg-slate-900/65 p-2.5">
                 <div className="text-[10.5px] text-slate-400">{activeScenario.label}</div>
@@ -525,13 +571,56 @@ export function IndiaMapView({
               </div>
               <div className="rounded-xl border border-slate-800 bg-slate-900/65 p-2.5">
                 <div className="text-[10.5px] text-slate-400">Door-to-Door One Way</div>
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-100 mt-1">
-                  <Clock className="h-3.5 w-3.5 text-cyan-400 shrink-0" />
+                <div className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-slate-100">
+                  <Clock className="h-3.5 w-3.5 shrink-0 text-cyan-400" />
                   <span className="line-clamp-2">
                     {selectedDest.transitSummary.doorToDoorHoursText}
                   </span>
                 </div>
               </div>
+            </div>
+
+            {/* 1-Tap Shared Like & Review Strip */}
+            <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  onClick={handleQuickLike}
+                  disabled={likingBusy}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-500/25 disabled:opacity-50"
+                >
+                  <ThumbsUp className="h-3.5 w-3.5" />
+                  <span>{likingBusy ? 'Saving...' : 'Like for Group'}</span>
+                  <span className="font-mono-num">
+                    {selectedConsensus?.totalPositive || 0}
+                  </span>
+                </button>
+
+                <button
+                  onClick={onOpenReviews}
+                  className="inline-flex items-center gap-1 text-xs text-slate-300 hover:text-amber-300"
+                >
+                  <MessageSquare className="h-3.5 w-3.5" />
+                  <span>{selectedConsensus?.reviewCount || 0} reviews →</span>
+                </button>
+              </div>
+
+              {quickLikePrompt && (
+                <div className="mt-2 flex gap-1.5">
+                  <input
+                    type="text"
+                    value={travelerName}
+                    onChange={(e) => onChangeTravelerName(e.target.value)}
+                    placeholder="Your name..."
+                    className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-white outline-none focus:border-amber-500"
+                  />
+                  <button
+                    onClick={handleQuickLike}
+                    className="rounded-lg bg-amber-500 px-2.5 py-1 text-xs font-bold text-slate-950"
+                  >
+                    Post Like
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* Schematic Travel Corridor */}
@@ -559,7 +648,6 @@ export function IndiaMapView({
               </div>
             </div>
 
-            {/* Fit & Watch-out */}
             <div className="space-y-2 text-xs">
               <div className="flex items-start gap-2 text-slate-300">
                 {selectedDest.isDemoted || selectedDest.overviewCost.budgetStatus === 'over' ? (
@@ -574,7 +662,6 @@ export function IndiaMapView({
               </p>
             </div>
 
-            {/* Action Buttons */}
             <div className="flex items-center gap-2 pt-1">
               <button
                 onClick={() => onOpenExplorer(selectedDest.id)}
@@ -614,14 +701,14 @@ export function IndiaMapView({
           {filteredDestinations.map((dest) => {
             const scen = getScenarioForMode(dest, costMode);
             const active = dest.id === selectedId;
-            const vc = voteCounts.get(dest.id);
+            const vc = consensusMap.get(dest.id);
             return (
               <button
                 key={dest.id}
                 onClick={() => onSelectDestination(dest.id)}
                 className={`flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-medium transition ${
                   active
-                    ? 'bg-amber-500 text-slate-950 font-semibold'
+                    ? 'bg-amber-500 font-semibold text-slate-950'
                     : 'bg-slate-900/80 text-slate-300 hover:bg-slate-800 hover:text-white'
                 }`}
               >
@@ -637,10 +724,9 @@ export function IndiaMapView({
                 >
                   ₹{(scen.cost / 1000).toFixed(1)}k
                 </span>
-                {vc && vc.comments > 0 && (
-                  <span className="inline-flex items-center gap-0.5 text-[10px] opacity-80">
-                    <MessageSquare className="h-2.5 w-2.5" />
-                    {vc.comments}
+                {vc && vc.totalPositive > 0 && (
+                  <span className="inline-flex items-center gap-0.5 text-[10px] opacity-85">
+                    👍{vc.totalPositive}
                   </span>
                 )}
               </button>

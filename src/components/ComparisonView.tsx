@@ -19,6 +19,7 @@ import {
   type CostMode,
   type SuitabilityWeights,
 } from '../utils/scoring';
+import { buildConsensusMap } from '../utils/reviewIntelligence';
 
 interface ComparisonViewProps {
   destinations: Destination[];
@@ -45,23 +46,28 @@ export function ComparisonView({
 }: ComparisonViewProps) {
   const [weights, setWeights] = useState<SuitabilityWeights>(DEFAULT_WEIGHTS);
   const [showWeights, setShowWeights] = useState(false);
+  const [tierFilter, setTierFilter] = useState<'all' | '3d2n' | '2d1n'>('all');
+
+  const filteredPool = useMemo(
+    () => destinations.filter((d) => tierFilter === 'all' || d.durationTier === tierFilter),
+    [destinations, tierFilter]
+  );
 
   const selectedDestinations = useMemo(() => {
-    const picked = destinations.filter((d) => compareIds.includes(d.id));
+    const picked = filteredPool.filter((d) => compareIds.includes(d.id));
     if (picked.length >= 2) return picked;
-    // Fallback if user removed below 2
-    return destinations.slice(0, 3);
-  }, [destinations, compareIds]);
+    return filteredPool.slice(0, Math.min(3, filteredPool.length));
+  }, [filteredPool, compareIds]);
 
   const scoredAll = useMemo(() => {
-    return destinations
+    return filteredPool
       .map((dest) => ({
         dest,
         scen: getScenarioForMode(dest, costMode),
         score: computeSuitability(dest, costMode, weights),
       }))
       .sort((a, b) => b.score.totalScore - a.score.totalScore);
-  }, [destinations, costMode, weights]);
+  }, [filteredPool, costMode, weights]);
 
   const scoredSelected = useMemo(() => {
     return selectedDestinations.map((dest) => ({
@@ -71,18 +77,7 @@ export function ComparisonView({
     }));
   }, [selectedDestinations, costMode, weights]);
 
-  const voteMap = useMemo(() => {
-    const m = new Map<string, { top: number; interested: number; pass: number; comments: number }>();
-    for (const f of feedbackEntries) {
-      const cur = m.get(f.destinationId) || { top: 0, interested: 0, pass: 0, comments: 0 };
-      if (f.vote === 'top_pick') cur.top += 1;
-      else if (f.vote === 'interested') cur.interested += 1;
-      else if (f.vote === 'pass') cur.pass += 1;
-      if (f.comment) cur.comments += 1;
-      m.set(f.destinationId, cur);
-    }
-    return m;
-  }, [feedbackEntries]);
+  const voteMap = useMemo(() => buildConsensusMap(feedbackEntries), [feedbackEntries]);
 
   // Winners across selected destinations
   const minCost = Math.min(...scoredSelected.map((x) => x.scen.cost));
@@ -106,6 +101,28 @@ export function ComparisonView({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1 rounded-xl border border-slate-800 bg-[#0b1220] p-1 text-xs">
+              {(
+                [
+                  ['all', `All (${destinations.length})`],
+                  ['3d2n', '3D/2N'],
+                  ['2d1n', '2D/1N'],
+                ] as const
+              ).map(([t, label]) => (
+                <button
+                  key={t}
+                  onClick={() => setTierFilter(t)}
+                  className={`rounded-lg px-2.5 py-1.5 font-medium transition ${
+                    tierFilter === t
+                      ? 'bg-amber-500 text-slate-950 font-semibold'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
             <div className="flex items-center gap-1 rounded-xl border border-slate-800 bg-[#0b1220] p-1 text-xs">
               {(
                 [
@@ -200,7 +217,7 @@ export function ComparisonView({
         {/* Destination Picker Strip */}
         <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-800 bg-[#0b1220] p-2.5">
           <span className="mr-1 px-2 text-xs font-medium text-slate-400">Compare (max 4):</span>
-          {destinations.map((d) => {
+          {filteredPool.map((d) => {
             const active = selectedDestinations.some((s) => s.id === d.id);
             return (
               <button
@@ -276,7 +293,9 @@ export function ComparisonView({
                     </div>
 
                     <div className="absolute right-4 bottom-2.5 left-4">
-                      <div className="text-[10.5px] font-medium text-amber-300">{dest.state}</div>
+                      <div className="text-[10.5px] font-medium text-amber-300">
+                        {dest.durationLabel} · {dest.state}
+                      </div>
                       <h2 className="font-display text-lg font-bold text-white">
                         {dest.shortName}
                       </h2>
@@ -432,10 +451,11 @@ export function ComparisonView({
                 {/* Footer Action & Votes */}
                 <div className="flex items-center justify-between border-t border-slate-800 bg-slate-950/50 px-4 py-3">
                   <div className="flex items-center gap-2 text-[11px] text-slate-400">
-                    <span>★ {votes?.top || 0}</span>
+                    <span>★ {votes?.mustGo || 0}</span>
+                    <span>👍 {votes?.likes || 0}</span>
                     <span className="inline-flex items-center gap-1">
                       <MessageSquare className="h-3 w-3" />
-                      {votes?.comments || 0}
+                      {votes?.reviewCount || 0}
                     </span>
                   </div>
                   <button
@@ -480,6 +500,9 @@ export function ComparisonView({
                     </span>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-cyan-300">
+                          {dest.durationLabel}
+                        </span>
                         <span className="font-display text-sm font-bold text-white">
                           {dest.name}
                         </span>
@@ -532,7 +555,7 @@ export function ComparisonView({
                     </div>
 
                     <div className="hidden text-[11px] text-slate-400 sm:block">
-                      ★ {votes?.top || 0} · 💬 {votes?.comments || 0}
+                      👍 {votes?.totalPositive || 0} · 💬 {votes?.reviewCount || 0}
                     </div>
 
                     <div className="flex items-center gap-1.5">

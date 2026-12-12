@@ -35,6 +35,11 @@ import type {
   VoteOption,
 } from '../types/trip';
 import { formatINR } from '../utils/scoring';
+import {
+  buildConsensusMap,
+  inferReviewSignals,
+  voteLabel,
+} from '../utils/reviewIntelligence';
 
 export type DaySlotKey = 'day1' | 'day2' | 'day3';
 export type DestinationItinerary = Record<DaySlotKey, string[]>;
@@ -143,7 +148,7 @@ export function DestinationExplorer({
   const [showOpsDetails, setShowOpsDetails] = useState(false);
 
   // Feedback form state
-  const [vote, setVote] = useState<VoteOption>('interested');
+  const [vote, setVote] = useState<VoteOption>('like');
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -214,12 +219,20 @@ export function DestinationExplorer({
   );
 
   const voteStats = useMemo(() => {
-    const counts = { top_pick: 0, interested: 0, pass: 0 };
-    destFeedback.forEach((f) => {
-      if (f.vote in counts) counts[f.vote as keyof typeof counts] += 1;
-    });
-    return counts;
-  }, [destFeedback]);
+    const map = buildConsensusMap(destFeedback);
+    return (
+      map.get(destination.id) || {
+        mustGo: 0,
+        likes: 0,
+        concerns: 0,
+        passes: 0,
+        reviewCount: 0,
+        totalPositive: 0,
+        likedBy: [],
+        scorePoints: 0,
+      }
+    );
+  }, [destFeedback, destination.id]);
 
   function assignToDay(actId: string, targetDay: DaySlotKey) {
     const next: DestinationItinerary = {
@@ -375,6 +388,9 @@ export function DestinationExplorer({
 
               <div className="absolute right-5 bottom-4 left-5 sm:right-8 sm:left-8">
                 <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-0.5 text-xs font-semibold text-cyan-200">
+                    {destination.durationLabel}
+                  </span>
                   <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-300">
                     <MapPin className="h-3 w-3" />
                     {destination.state}
@@ -1145,12 +1161,12 @@ export function DestinationExplorer({
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white">
                   <MessageSquarePlus className="h-4 w-4 text-amber-400" />
-                  Cast Your Vote &amp; Note
+                  Cast Your Like / Review
                 </span>
                 <div className="flex items-center gap-2 text-[11px]">
-                  <span className="text-emerald-400">★ {voteStats.top_pick}</span>
-                  <span className="text-cyan-300">👍 {voteStats.interested}</span>
-                  <span className="text-rose-300">👎 {voteStats.pass}</span>
+                  <span className="text-emerald-400">★ {voteStats.mustGo}</span>
+                  <span className="text-cyan-300">👍 {voteStats.likes}</span>
+                  <span className="text-rose-300">👎 {voteStats.passes}</span>
                 </div>
               </div>
 
@@ -1171,11 +1187,12 @@ export function DestinationExplorer({
 
               <div>
                 <label className="text-[11px] text-slate-400">Reaction</label>
-                <div className="mt-1 grid grid-cols-3 gap-1.5">
+                <div className="mt-1 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
                   {(
                     [
-                      ['top_pick', 'Top Pick', Star, 'emerald'],
-                      ['interested', 'Interested', ThumbsUp, 'cyan'],
+                      ['must_go', 'Must Go', Star, 'emerald'],
+                      ['like', 'Like', ThumbsUp, 'cyan'],
+                      ['concern', 'Concern', AlertTriangle, 'amber'],
                       ['pass', 'Pass', ThumbsDown, 'rose'],
                     ] as const
                   ).map(([val, label, Icon, color]) => {
@@ -1185,12 +1202,14 @@ export function DestinationExplorer({
                         type="button"
                         key={val}
                         onClick={() => setVote(val)}
-                        className={`flex items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-medium transition ${
+                        className={`flex items-center justify-center gap-1 rounded-xl border py-2 text-[11px] font-medium transition ${
                           active
                             ? color === 'emerald'
                               ? 'border-emerald-500/60 bg-emerald-500/20 text-emerald-200'
                               : color === 'cyan'
                               ? 'border-cyan-500/60 bg-cyan-500/20 text-cyan-200'
+                              : color === 'amber'
+                              ? 'border-amber-500/60 bg-amber-500/20 text-amber-200'
                               : 'border-rose-500/60 bg-rose-500/20 text-rose-200'
                             : 'border-slate-800 bg-slate-900 text-slate-400 hover:text-white'
                         }`}
@@ -1231,46 +1250,50 @@ export function DestinationExplorer({
                   No votes or comments on {destination.shortName} yet. Be the first friend to weigh in!
                 </div>
               ) : (
-                destFeedback.map((entry) => (
-                  <div
-                    key={entry.id}
-                    className="rounded-2xl border border-slate-800 bg-[#0b1220] p-3.5 text-xs"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold text-white">{entry.author}</span>
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                            entry.vote === 'top_pick'
-                              ? 'bg-emerald-500/20 text-emerald-300'
-                              : entry.vote === 'interested'
-                              ? 'bg-cyan-500/20 text-cyan-300'
-                              : entry.vote === 'pass'
-                              ? 'bg-rose-500/20 text-rose-300'
-                              : 'bg-slate-800 text-slate-300'
-                          }`}
-                        >
-                          {entry.vote === 'top_pick'
-                            ? '★ Top Pick'
-                            : entry.vote === 'interested'
-                            ? 'Interested'
-                            : entry.vote === 'pass'
-                            ? 'Pass'
-                            : 'Comment'}
+                destFeedback.map((entry) => {
+                  const signals = entry.comment ? inferReviewSignals(entry) : null;
+                  return (
+                    <div
+                      key={entry.id}
+                      className="rounded-2xl border border-slate-800 bg-[#0b1220] p-3.5 text-xs"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold text-white">{entry.author}</span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                              entry.vote === 'must_go' || entry.vote === 'top_pick'
+                                ? 'bg-emerald-500/20 text-emerald-300'
+                                : entry.vote === 'like' || entry.vote === 'interested'
+                                ? 'bg-cyan-500/20 text-cyan-300'
+                                : entry.vote === 'concern'
+                                ? 'bg-amber-500/20 text-amber-300'
+                                : 'bg-rose-500/20 text-rose-300'
+                            }`}
+                          >
+                            {voteLabel(entry.vote)}
+                          </span>
+                        </div>
+                        <span className="text-[10.5px] text-slate-500">
+                          {new Date(entry.createdAt).toLocaleDateString('en-IN', {
+                            day: 'numeric',
+                            month: 'short',
+                          })}
                         </span>
                       </div>
-                      <span className="text-[10.5px] text-slate-500">
-                        {new Date(entry.createdAt).toLocaleDateString('en-IN', {
-                          day: 'numeric',
-                          month: 'short',
-                        })}
-                      </span>
+                      {entry.comment && (
+                        <p className="mt-1.5 leading-relaxed text-slate-300">{entry.comment}</p>
+                      )}
+                      {signals && (
+                        <div className="mt-2 flex flex-wrap gap-1.5 text-[10px]">
+                          <span className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-300">
+                            {signals.primaryTopic.replace('_', ' ')}
+                          </span>
+                        </div>
+                      )}
                     </div>
-                    {entry.comment && (
-                      <p className="mt-1.5 leading-relaxed text-slate-300">{entry.comment}</p>
-                    )}
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           </div>

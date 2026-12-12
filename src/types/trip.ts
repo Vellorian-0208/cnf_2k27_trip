@@ -1,7 +1,15 @@
 export type TransitCapStatus = 'pass_14' | 'flex_18' | 'borderline_18' | 'violates_20';
 export type BudgetFitStatus = 'fits' | 'conditional' | 'over' | 'demoted';
 export type ScenarioTier = 'budget' | 'balanced' | 'direct_bus' | 'premium';
-export type VoteOption = 'top_pick' | 'interested' | 'pass' | 'comment';
+export type DurationTier = '3d2n' | '2d1n';
+export type VoteOption =
+  | 'must_go'
+  | 'like'
+  | 'concern'
+  | 'pass'
+  | 'top_pick'
+  | 'interested'
+  | 'comment';
 
 export interface Coordinates {
   lat: number;
@@ -130,6 +138,8 @@ export interface Destination {
   name: string;
   shortName: string;
   state: string;
+  durationTier: DurationTier;
+  durationLabel: string;
   terrainVibe: string;
   categories: string[];
   coordinates: Coordinates;
@@ -214,11 +224,22 @@ export interface TripDataset {
   syncedAt: string;
 }
 
+export interface ReviewAiMeta {
+  engine: 'typesafe-jev' | 'heuristic';
+  sentiment: 'enthusiastic' | 'conditional' | 'concerned' | 'veto';
+  primaryTopic: 'budget' | 'transit' | 'activities' | 'stay_logistics' | 'overall_vibe';
+  hasBlocker: boolean;
+  enthusiasmScore: number;
+  confidence?: number;
+}
+
 export interface FeedbackEntry {
   id: string;
   destinationId: string;
   author: string;
   vote: VoteOption;
   comment: string;
+  tags?: string[];
+  aiMeta?: ReviewAiMeta;
   createdAt: string;
 }

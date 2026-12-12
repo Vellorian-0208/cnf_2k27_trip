@@ -17,6 +17,7 @@ import {
   type DestinationItinerary,
 } from './components/DestinationExplorer';
 import { ComparisonView } from './components/ComparisonView';
+import { GroupReviewsView } from './components/GroupReviewsView';
 import { RulesModal, SetupModal } from './components/GroupModals';
 
 const INITIAL_DATASET = rawTripData as TripDataset;
@@ -35,23 +36,23 @@ export function App() {
   const [activeView, setActiveView] = useState<AppView>('map');
   const [selectedMapId, setSelectedMapId] = useState<string | null>(null);
   const [exploreId, setExploreId] = useState<string>(
-    INITIAL_DATASET.destinations[1]?.id || INITIAL_DATASET.destinations[0]?.id || 'gokarna'
+    INITIAL_DATASET.destinations[1]?.id || INITIAL_DATASET.destinations[0]?.id || 'dandeli'
   );
   const [costMode, setCostMode] = useState<CostMode>('overview');
 
   const [favorites, setFavorites] = useState<Set<string>>(() => {
     const saved = readJsonStorage<string[]>(APP_CONFIG.storageKeys.favorites, [
-      'gokarna',
       'dandeli',
+      'gokarna',
     ]);
     return new Set(saved);
   });
 
   const [compareIds, setCompareIds] = useState<string[]>([
-    'gokarna',
     'dandeli',
-    'goa',
+    'gokarna',
     'nagpur',
+    'goa',
   ]);
 
   const [itineraries, setItineraries] = useState<Record<string, DestinationItinerary>>(() =>
@@ -128,6 +129,7 @@ export function App() {
       author: string;
       vote: VoteOption;
       comment: string;
+      tags?: string[];
     }) => {
       const res = await submitFeedback(scriptUrl, payload);
       setFeedbackEntries((prev) => [res.entry, ...prev]);
@@ -191,6 +193,7 @@ export function App() {
         onChangeView={setActiveView}
         compareCount={compareIds.length}
         favoritesCount={favorites.size}
+        reviewsCount={feedbackEntries.length}
         appsScriptConnected={appsScriptConnected}
         onOpenRules={() => setRulesOpen(true)}
         onOpenSetup={() => setSetupOpen(true)}
@@ -210,6 +213,10 @@ export function App() {
           costMode={costMode}
           onChangeCostMode={setCostMode}
           feedbackEntries={feedbackEntries}
+          travelerName={travelerName}
+          onChangeTravelerName={handleChangeTravelerName}
+          onSubmitFeedback={handleSubmitFeedback}
+          onOpenReviews={() => setActiveView('reviews')}
         />
       )}
 
@@ -250,6 +257,18 @@ export function App() {
           onChangeCostMode={setCostMode}
           onExplore={handleOpenExplorer}
           feedbackEntries={feedbackEntries}
+        />
+      )}
+
+      {activeView === 'reviews' && (
+        <GroupReviewsView
+          destinations={dataset.destinations}
+          feedbackEntries={feedbackEntries}
+          travelerName={travelerName}
+          onChangeTravelerName={handleChangeTravelerName}
+          onSubmitFeedback={handleSubmitFeedback}
+          onExplore={handleOpenExplorer}
+          appsScriptConnected={appsScriptConnected}
         />
       )}
 
